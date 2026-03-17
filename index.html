@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Angie Beauty Studio – Agendar Cita</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    :root {
+      --cream:  #f5efe6;
+      --cream2: #ede3d4;
+      --gold:   #8f6e18;
+      --gold-l: #b8932a;
+      --gold-p: rgba(143,110,24,0.12);
+      --brown:  #2a1f0e;
+      --brown2: #4e3519;
+      --border: rgba(143,110,24,0.32);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Jost', sans-serif;
+      font-weight: 300;
+      background-color: var(--cream);
+      color: var(--brown);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(ellipse 55% 40% at 10% 15%, rgba(184,147,42,0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 45% 55% at 90% 85%, rgba(184,147,42,0.05) 0%, transparent 55%);
+      pointer-events: none; z-index: 0;
+    }
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: repeating-linear-gradient(135deg, transparent, transparent 30px, rgba(184,147,42,0.03) 30px, rgba(184,147,42,0.03) 31px);
+      pointer-events: none; z-index: 0;
+    }
+
+    /* HEADER */
+    .header {
+      position: relative; z-index: 1;
+      text-align: center;
+      padding: 52px 20px 28px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 48px;
+      animation: fadeDown 0.8s ease both;
+    }
+    .header img { width: 200px; filter: drop-shadow(0 4px 16px rgba(184,147,42,0.15)); margin-bottom: 16px; }
+    .header-sub { font-size: 10.5px; letter-spacing: 0.35em; text-transform: uppercase; color: #7a5c12; }
+    .header-divider {
+      display: flex; align-items: center; gap: 14px;
+      justify-content: center; max-width: 300px; margin: 16px auto 0;
+    }
+    .header-divider::before, .header-divider::after {
+      content: ''; flex: 1; height: 1px;
+      background: linear-gradient(90deg, transparent, #b8932a, transparent);
+    }
+    .hd-diamond { width: 6px; height: 6px; background: #8f6e18; transform: rotate(45deg); flex-shrink: 0; }
+
+    /* MAIN */
+    .main { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; padding: 0 24px 80px; }
+
+    /* CATEGORY */
+    .cat-section { margin-bottom: 52px; animation: fadeUp 0.7s ease both; }
+    .cat-section:nth-child(1) { animation-delay: 0.1s; }
+    .cat-section:nth-child(2) { animation-delay: 0.22s; }
+    .cat-section:nth-child(3) { animation-delay: 0.34s; }
+    .cat-header { display: flex; align-items: center; gap: 16px; margin-bottom: 6px; }
+    .cat-title { font-family: 'Cormorant Garamond', serif; font-size: 1.55rem; font-weight: 400; color: var(--brown); white-space: nowrap; }
+    .cat-line { flex: 1; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
+    .cat-count { font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); margin-bottom: 18px; }
+
+    /* SERVICE GRID */
+    .service-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 12px; }
+    .svc-card {
+      background: linear-gradient(150deg, #fffdf8 0%, #f7efe0 100%);
+      border: 1px solid var(--border); border-radius: 3px;
+      padding: 18px 16px 16px; cursor: pointer;
+      position: relative; overflow: hidden;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .svc-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--gold), var(--gold-l));
+      transform: scaleX(0); transform-origin: left; transition: transform 0.32s ease;
+    }
+    .svc-card:hover { transform: translateY(-4px); box-shadow: 0 10px 28px rgba(184,147,42,0.18); border-color: var(--gold); }
+    .svc-card:hover::before { transform: scaleX(1); }
+    .svc-name { font-size: 13px; font-weight: 400; color: var(--brown); line-height: 1.4; margin-bottom: 12px; }
+    .svc-price { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; color: var(--gold); font-weight: 400; }
+    .svc-price small { font-family: 'Jost', sans-serif; font-size: 10px; color: var(--brown2); letter-spacing: 0.08em; margin-left: 2px; }
+    .svc-cta { position: absolute; bottom: 12px; right: 14px; font-size: 9.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); opacity: 0; transition: opacity 0.2s; }
+    .svc-card:hover .svc-cta { opacity: 1; }
+
+    /* NOTE */
+    .note-strip { background: rgba(184,147,42,0.06); border-left: 2px solid var(--gold); padding: 13px 18px; font-size: 12px; color: var(--brown2); font-style: italic; margin-top: 12px; }
+
+    /* FOOTER */
+    .footer { position: relative; z-index: 1; text-align: center; padding: 0 20px 48px; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); opacity: 0.65; }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(36,22,8,0.58);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 200; opacity: 0; pointer-events: none;
+      transition: opacity 0.3s ease; padding: 20px;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal-box {
+      background: linear-gradient(160deg, #fffdf8 0%, #f4ead8 100%);
+      border: 1px solid var(--border); border-radius: 3px;
+      width: 100%; max-width: 490px; max-height: 92vh; overflow-y: auto;
+      padding: 40px 36px 36px; position: relative;
+      transform: translateY(22px) scale(0.97); transition: transform 0.32s ease;
+      box-shadow: 0 40px 80px rgba(36,22,8,0.35);
+    }
+    .modal-overlay.open .modal-box { transform: translateY(0) scale(1); }
+    .modal-box::before, .modal-box::after { content: ''; position: absolute; width: 32px; height: 32px; pointer-events: none; }
+    .modal-box::before { top: 0; left: 0; border-top: 1.5px solid var(--gold); border-left: 1.5px solid var(--gold); }
+    .modal-box::after  { bottom: 0; right: 0; border-bottom: 1.5px solid var(--gold); border-right: 1.5px solid var(--gold); }
+    .modal-close { position: absolute; top: 14px; right: 18px; background: none; border: none; font-size: 20px; color: var(--brown2); cursor: pointer; padding: 4px 6px; transition: color 0.2s; }
+    .modal-close:hover { color: var(--gold); }
+    .modal-svc-tag { display: inline-block; background: var(--gold-p); border: 1px solid var(--border); color: #7a5c12; font-size: 9.5px; letter-spacing: 0.25em; text-transform: uppercase; padding: 4px 12px; border-radius: 2px; margin-bottom: 12px; font-weight: 400; }
+    .modal-title { font-family: 'Cormorant Garamond', serif; font-size: 1.75rem; font-weight: 400; color: var(--brown); margin-bottom: 5px; line-height: 1.2; }
+    .modal-price { font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; color: #7a5c12; font-weight: 600; margin-bottom: 26px; }
+    .modal-divider { height: 1px; background: linear-gradient(90deg, var(--border), transparent); margin-bottom: 24px; }
+
+    /* FORM */
+    .f-row { margin-bottom: 22px; }
+    .f-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 22px; }
+    @media (max-width: 420px) { .f-2col { grid-template-columns: 1fr; } .modal-box { padding: 32px 22px 28px; } }
+    .f-label { display: block; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: #4e3519; font-weight: 400; margin-bottom: 6px; }
+    .f-input, .f-select {
+      width: 100%; background: rgba(255,255,255,0.5);
+      border: 0; border-bottom: 1px solid var(--border); border-radius: 0;
+      color: var(--brown); font-family: 'Jost', sans-serif; font-size: 13.5px; font-weight: 300;
+      padding: 9px 2px; outline: none; transition: border-color 0.25s; -webkit-appearance: none; appearance: none;
+    }
+    .f-input:focus, .f-select:focus { border-bottom-color: var(--gold); }
+    .f-input::placeholder { color: #8a6e4a; font-size: 12.5px; }
+    .f-select { background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23b8932a' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 4px center; background-size: 14px; cursor: pointer; }
+    .f-select option { background: #fffdf8; color: var(--brown); }
+    input[type="date"]::-webkit-calendar-picker-indicator { filter: sepia(1) saturate(4) hue-rotate(5deg) brightness(0.65); cursor: pointer; }
+    .btn-gold {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      width: 100%; background: linear-gradient(135deg, #a87e20 0%, var(--gold) 40%, var(--gold-l) 100%);
+      color: #fff; border: none; font-family: 'Jost', sans-serif;
+      font-size: 10.5px; font-weight: 400; letter-spacing: 0.32em; text-transform: uppercase;
+      padding: 16px; cursor: pointer; margin-top: 10px; border-radius: 2px;
+      transition: opacity 0.25s, transform 0.2s, box-shadow 0.25s;
+      box-shadow: 0 4px 18px rgba(184,147,42,0.28);
+    }
+    .btn-gold:hover { opacity: 0.9; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(184,147,42,0.38); }
+    .btn-gold:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .btn-gold svg { width: 14px; height: 14px; }
+
+    /* SUCCESS */
+    .success-state { text-align: center; padding: 28px 0 12px; display: none; }
+    .success-icon { width: 56px; height: 56px; border-radius: 50%; border: 1.5px solid var(--gold); display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; animation: popIn 0.4s ease both; }
+    .success-icon svg { width: 22px; height: 22px; stroke: var(--gold); }
+    .success-title { font-family: 'Cormorant Garamond', serif; font-size: 1.7rem; color: var(--brown); margin-bottom: 8px; }
+    .success-sub { font-size: 12.5px; color: var(--brown2); }
+
+    @keyframes fadeDown { from { opacity: 0; transform: translateY(-18px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeUp   { from { opacity: 0; transform: translateY(14px);  } to { opacity: 1; transform: translateY(0); } }
+    @keyframes popIn    { from { transform: scale(0.6); opacity: 0; }       to { transform: scale(1);   opacity: 1; } }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <img src="logo-angie-studio.png" alt="Angie Beauty Studio">
+    <p class="header-sub">Servicios de belleza · elige tu tratamiento</p>
+    <div class="header-divider">
+      <div class="hd-diamond"></div>
+      <div class="hd-diamond" style="opacity:.45; transform:rotate(45deg) scale(0.58)"></div>
+      <div class="hd-diamond"></div>
+    </div>
+  </header>
+
+  <main class="main" id="main-content"></main>
+
+  <footer class="footer">Angie Beauty Studio &nbsp;·&nbsp; Belleza a domicilio · Lima</footer>
+
+  <div class="modal-overlay" id="modal" onclick="handleOverlayClick(event)">
+    <div class="modal-box" id="modal-box">
+      <button class="modal-close" onclick="closeModal()" aria-label="Cerrar">&#x2715;</button>
+
+      <div id="form-state">
+        <div class="modal-svc-tag" id="m-cat">Categoría</div>
+        <h2 class="modal-title" id="m-name">Servicio</h2>
+        <p class="modal-price" id="m-price">S/ 00 soles</p>
+        <div class="modal-divider"></div>
+
+        <form id="booking-form">
+          <div class="f-row">
+            <label for="f-name" class="f-label">Nombre del paciente</label>
+            <input class="f-input" type="text" id="f-name" placeholder="Tu nombre completo" required>
+          </div>
+          <div class="f-row">
+            <label for="f-phone" class="f-label">Teléfono</label>
+            <input class="f-input" type="tel" id="f-phone" placeholder="999 000 000" required>
+          </div>
+          <div class="f-row">
+            <label for="f-address" class="f-label">Dirección</label>
+            <input class="f-input" type="text" id="f-address" placeholder="Calle, número, distrito" required>
+          </div>
+          <div class="f-2col">
+            <div>
+              <label for="f-date" class="f-label">Fecha</label>
+              <input class="f-input" type="date" id="f-date" required>
+            </div>
+            <div>
+              <label for="f-time" class="f-label">Hora</label>
+              <select class="f-select" id="f-time" required></select>
+            </div>
+          </div>
+          <button type="submit" class="btn-gold" id="submit-btn">
+            Confirmar cita
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+          </button>
+        </form>
+      </div>
+
+      <div class="success-state" id="success-state">
+        <div class="success-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </div>
+        <h3 class="success-title">¡Cita agendada!</h3>
+        <p class="success-sub">Tu cita ha sido registrada exitosamente.</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
